@@ -291,18 +291,18 @@ export const GatewaysView: React.FC<GatewaysViewProps> = ({ onOpenUpdateToken })
               </span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-800/50">
-              <span className="text-slate-400">Gateway URL:</span>
-              <span className="font-mono text-slate-200">{gopay?.gatewayUrl || "Internal Native (Direct GoBiz / In-Memory)"}</span>
+              <span className="text-slate-400">Metode Engine:</span>
+              <span className="font-mono text-emerald-400 font-medium">100% Internal Native (Tanpa URL Luar)</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-800/50">
-              <span className="text-slate-400">API Key / Token:</span>
+              <span className="text-slate-400">Konfigurasi:</span>
               <span className={`font-medium ${gopay?.apiKeyConfigured ? "text-emerald-400" : "text-slate-400"}`}>
                 {gopay?.apiKeyConfigured ? "Tersimpan" : "Belum diatur"}
               </span>
             </div>
             <div className="flex justify-between py-1">
               <span className="text-slate-400">Integrasi Type:</span>
-              <span className="font-mono text-slate-300">GoBiz QRIS Relay / Merchant</span>
+              <span className="font-mono text-slate-300">Direct GoBiz / In-Memory QRIS</span>
             </div>
           </div>
 
