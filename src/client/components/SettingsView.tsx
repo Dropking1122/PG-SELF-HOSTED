@@ -550,8 +550,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                 </div>
 
                 <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/20 text-xs text-slate-300 leading-relaxed">
-                  <span className="font-semibold text-emerald-400">Mandiri & Bebas Biaya Pihak Ketiga: </span>
-                  Anda tidak memerlukan langganan ke gateway perantara seperti AutoGoPay. Stiker QRIS merchant Anda langsung dijadikan dinamis secara lokal.
+                  <span className="font-semibold text-emerald-400">100% Mandiri & Bebas Pihak Ketiga: </span>
+                  Sistem bekerja secara direct tanpa gateway perantara. Stiker QRIS merchant Anda langsung diolah menjadi dinamis secara lokal in-memory dan diverifikasi langsung ke provider.
                 </div>
               </div>
             </div>

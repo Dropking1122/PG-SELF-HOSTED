@@ -57,25 +57,33 @@ echo ""
 # ── Interactive / Environment Inputs ──────────────────────────────────────────
 step "1/7 Konfigurasi Instalasi & Domain"
 
-DEFAULT_DOMAIN="pg.revdstore.app"
-read -rp "$(echo -e "${BOLD}Domain Web Dashboard / API${RESET} [${DEFAULT_DOMAIN}]: ")" INPUT_DOMAIN
+DEFAULT_DOMAIN="pg.yourdomain.com"
+read -rp "$(echo -e "${BOLD}Domain Web Dashboard / API${RESET} (Enter jika ingin pakai IP langsung) [${DEFAULT_DOMAIN}]: ")" INPUT_DOMAIN
 DOMAIN="${INPUT_DOMAIN:-$DEFAULT_DOMAIN}"
 
+# Deteksi Port Otomatis jika Port 7000 sedang terpakai
 DEFAULT_APP_PORT="7000"
+if ss -tulpn 2>/dev/null | grep -q ":7000 "; then
+  DEFAULT_APP_PORT="7100"
+fi
 read -rp "$(echo -e "${BOLD}Port Internal Gateway Hub${RESET} [${DEFAULT_APP_PORT}]: ")" INPUT_PORT
 APP_PORT="${INPUT_PORT:-$DEFAULT_APP_PORT}"
 
 DEFAULT_SHOPEE_PORT="4000"
+if ss -tulpn 2>/dev/null | grep -q ":4000 "; then
+  DEFAULT_SHOPEE_PORT="4100"
+fi
 read -rp "$(echo -e "${BOLD}Port Internal Shopee Daemon${RESET} [${DEFAULT_SHOPEE_PORT}]: ")" INPUT_SHOPEE_PORT
 SHOPEE_PORT="${INPUT_SHOPEE_PORT:-$DEFAULT_SHOPEE_PORT}"
 
-# Database Configuration
-DEFAULT_DB_NAME="revd_payment_db"
-read -rp "$(echo -e "${BOLD}Nama Database PostgreSQL${RESET} [${DEFAULT_DB_NAME}]: ")" INPUT_DB_NAME
+# Database Configuration (Nama & User diacak otomatis demi keamanan tingkat tinggi)
+RAND_SUFFIX=$(openssl rand -hex 4)
+DEFAULT_DB_NAME="pg_db_${RAND_SUFFIX}"
+read -rp "$(echo -e "${BOLD}Nama Database PostgreSQL (Acak Otomatis)${RESET} [${DEFAULT_DB_NAME}]: ")" INPUT_DB_NAME
 DB_NAME="${INPUT_DB_NAME:-$DEFAULT_DB_NAME}"
 
-DEFAULT_DB_USER="revd_pg_user"
-read -rp "$(echo -e "${BOLD}Username Database PostgreSQL${RESET} [${DEFAULT_DB_USER}]: ")" INPUT_DB_USER
+DEFAULT_DB_USER="pg_usr_${RAND_SUFFIX}"
+read -rp "$(echo -e "${BOLD}Username Database PostgreSQL (Acak Otomatis)${RESET} [${DEFAULT_DB_USER}]: ")" INPUT_DB_USER
 DB_USER="${INPUT_DB_USER:-$DEFAULT_DB_USER}"
 
 AUTO_DB_PASS=$(openssl rand -hex 12)
@@ -87,12 +95,16 @@ AUTO_ADMIN_SECRET=$(openssl rand -hex 16)
 read -rsp "$(echo -e "${BOLD}Admin Secret Password (Login Dashboard)${RESET} (Enter untuk auto-generate [${AUTO_ADMIN_SECRET}]): ")" INPUT_ADMIN_SECRET; echo
 ADMIN_SECRET="${INPUT_ADMIN_SECRET:-$AUTO_ADMIN_SECRET}"
 
-DEFAULT_API_KEY="pg_live_revd_master"
+DEFAULT_API_KEY="pg_live_$(openssl rand -hex 6)"
 read -rp "$(echo -e "${BOLD}Master API Key Klien${RESET} [${DEFAULT_API_KEY}]: ")" INPUT_API_KEY
 MASTER_API_KEY="${INPUT_API_KEY:-$DEFAULT_API_KEY}"
 
-read -rp "$(echo -e "${BOLD}Pasang SSL Let's Encrypt untuk ${DOMAIN}? (y/n)${RESET} [y]: ")" INPUT_SSL
-INSTALL_SSL="${INPUT_SSL:-y}"
+if [[ "$DOMAIN" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ || "$DOMAIN" == "localhost" || -z "$DOMAIN" || "$DOMAIN" == "pg.yourdomain.com" ]]; then
+  INSTALL_SSL="n"
+else
+  read -rp "$(echo -e "${BOLD}Pasang SSL Let's Encrypt untuk ${DOMAIN}? (y/n)${RESET} [y]: ")" INPUT_SSL
+  INSTALL_SSL="${INPUT_SSL:-y}"
+fi
 
 echo ""
 info "Konfigurasi disimpan. Memulai proses instalasi sistem..."
@@ -208,9 +220,10 @@ SHOPEE_TOKEN=
 SHOPEE_API_KEY=
 QRIS_STATIC=
 
-# GoPay Gateway Configuration (Native EMVCo)
-GOPAY_BASE_URL=
-GOPAY_API_KEY=
+# GoPay / GoBiz Gateway Configuration (100% Native In-Memory)
+GOPAY_QRIS_STATIC=
+GOBIZ_MERCHANT_ID=
+GOBIZ_TOKEN=
 EOF
 
 # Environment untuk Shopee Daemon di folder Shopee/
@@ -256,7 +269,7 @@ cat > "$SCRIPT_DIR/ecosystem.config.cjs" << EOF
 module.exports = {
   apps: [
     {
-      name: "revd-payment-gateway",
+      name: "pg-selfhosted",
       cwd: __dirname,
       script: "node_modules/tsx/dist/cli.mjs",
       args: "src/index.ts",
@@ -269,7 +282,7 @@ module.exports = {
       restart_delay: 3000,
     },
     {
-      name: "shopeepay-gateway",
+      name: "pg-shopeepay",
       cwd: require("path").join(__dirname, "Shopee"),
       script: "server.js",
       env: {
@@ -289,7 +302,7 @@ info "Menjalankan aplikasi dengan PM2..."
 pm2 start "$SCRIPT_DIR/ecosystem.config.cjs"
 pm2 save
 pm2 startup systemd -u root --hp /root 2>/dev/null || true
-success "Layanan PM2 'revd-payment-gateway' & 'shopeepay-gateway' online."
+success "Layanan PM2 'pg-selfhosted' & 'pg-shopeepay' online."
 
 # ── Konfigurasi Nginx ─────────────────────────────────────────────────────────
 NGINX_CONF="/etc/nginx/sites-available/${DOMAIN}"

@@ -1,13 +1,13 @@
 module.exports = {
   apps: [
     {
-      name: "revd-payment-gateway",
+      name: "pg-selfhosted",
       cwd: __dirname,
       script: "node_modules/tsx/dist/cli.mjs",
       args: "src/index.ts",
       env: {
         NODE_ENV: "production",
-        PORT: 7000,
+        PORT: 7100,
       },
       max_memory_restart: "400M",
       autorestart: true,
@@ -15,13 +15,13 @@ module.exports = {
       exp_backoff_restart_delay: 100,
     },
     {
-      name: "shopeepay-gateway",
+      name: "pg-shopeepay",
       cwd: require("path").join(__dirname, "Shopee"),
       script: "server.js",
       env: {
         NODE_ENV: "production",
-        PORT: 4000,
-        SHOPEE_PORT: 4000,
+        PORT: 4100,
+        SHOPEE_PORT: 4100,
       },
       max_memory_restart: "300M",
       autorestart: true,

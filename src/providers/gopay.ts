@@ -107,7 +107,7 @@ export class GoPayProvider {
 
   /**
    * Generate Dynamic QRIS GoPay secara 100% Internal Native (In-Memory)
-   * Tanpa gateway pihak ketiga (Zero Third-Party), tanpa autogopay.site
+   * Tanpa gateway pihak ketiga (Zero Third-Party), direct-to-provider engine
    */
   static async createQris(
     amount: number,

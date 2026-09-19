@@ -64,6 +64,7 @@ export const DocumentationView: React.FC = () => {
             { id: "create-qris", label: "Buat Dynamic QRIS", icon: Code2 },
             { id: "check-status", label: "Cek Status Transaksi", icon: ShieldCheck },
             { id: "webhooks", label: "Webhook Callback & HMAC", icon: Send },
+            { id: "tokens", label: "Panduan Ambil Token Shopee & GoPay", icon: Key },
             { id: "sdk", label: "Contoh Kode & SDK", icon: Terminal },
             { id: "errors", label: "Kode Error & Troubleshooting", icon: HelpCircle },
           ].map((item) => {
@@ -411,6 +412,78 @@ app.post("/api/webhook/payment", (req, res) => {
   res.json({ success: true });
 });`}
                 </pre>
+              </div>
+            </div>
+          )}
+
+          {/* ── 5B. PANDUAN TOKEN SHOPEEPAY & GOPAY ────────────────── */}
+          {activeSection === "tokens" && (
+            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-sm">
+              <div className="border-b border-slate-800 pb-4">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">
+                  <Key className="w-3.5 h-3.5" />
+                  Konfigurasi Akun Merchant
+                </div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Panduan Mengambil & Memasukkan Token ShopeePay & GoPay
+                </h3>
+                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                  Langkah praktis menghubungkan akun merchant resmi Anda ke gateway ini tanpa biaya pihak ketiga perantara (100% BYOA).
+                </p>
+              </div>
+
+              {/* ShopeePay Guide */}
+              <div className="p-4 rounded-xl bg-slate-950/80 border border-amber-500/20 space-y-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-amber-400"></div>
+                  <h4 className="text-sm font-bold text-amber-300">1. ShopeePay Merchant (QRIS & Cookie Token)</h4>
+                </div>
+                <ol className="list-decimal list-inside space-y-2 text-xs text-slate-300 leading-relaxed">
+                  <li>
+                    <strong className="text-white">Ambil QRIS Statis:</strong> Buka aplikasi Shopee Partner / stiker QRIS toko Anda. Scan dengan Google Lens atau QR Scanner, lalu salin string teks berawalan <code className="text-amber-300 font-mono">000201...</code>.
+                  </li>
+                  <li>
+                    <strong className="text-white">Ambil Token (F12 DevTools):</strong> Buka browser PC dan login ke portal resmi <a href="https://merchant.shopee.co.id/" target="_blank" rel="noreferrer" className="text-emerald-400 underline">merchant.shopee.co.id</a>.
+                  </li>
+                  <li>
+                    Tekan tombol <code className="bg-slate-800 px-1.5 py-0.5 rounded text-white font-mono">F12</code> pada keyboard, pilih tab <strong>Network</strong>, lalu pilih filter <strong>Fetch/XHR</strong>.
+                  </li>
+                  <li>
+                    Klik menu transaksi di dashboard Shopee, lalu klik salah satu request yang muncul di DevTools.
+                  </li>
+                  <li>
+                    Di tab <strong>Headers</strong> &rarr; <strong>Request Headers</strong>, salin nilai header <code className="text-amber-300 font-mono">Cookie</code> (khususnya nilai token sesi aktif).
+                  </li>
+                  <li>
+                    Buka Dashboard Gateway ini &rarr; menu <strong>Gateways</strong> / <strong>Pengaturan</strong> &rarr; tab <strong>ShopeePay</strong>. Tempelkan QRIS Statis dan Token Shopee, lalu klik <strong>Simpan Perubahan</strong> & <strong>Test Koneksi</strong>.
+                  </li>
+                </ol>
+              </div>
+
+              {/* GoPay Guide */}
+              <div className="p-4 rounded-xl bg-slate-950/80 border border-emerald-500/20 space-y-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-emerald-400"></div>
+                  <h4 className="text-sm font-bold text-emerald-300">2. GoPay / GoBiz (Native Direct QRIS)</h4>
+                </div>
+                <ol className="list-decimal list-inside space-y-2 text-xs text-slate-300 leading-relaxed">
+                  <li>
+                    <strong className="text-white">Ambil QRIS Statis GoPay:</strong> Scan stiker QRIS GoPay / GoBiz toko Anda dengan QR Scanner di ponsel. Salin kode teks yang diawali <code className="text-emerald-300 font-mono">000201...</code>.
+                  </li>
+                  <li>
+                    <strong className="text-white">Input ke Gateway:</strong> Buka menu <strong>Pengaturan</strong> &rarr; tab <strong>GoPay</strong>. Aktifkan toggle GoPay dan tempelkan string QRIS tadi ke kolom <strong>GoPay Static QRIS</strong>.
+                  </li>
+                  <li>
+                    <strong className="text-white">(Opsional) GoBiz Sync:</strong> Jika ingin sinkronisasi cek saldo otomatis, masukkan Merchant ID (dari aplikasi GoBiz) dan GoBiz Bearer Token (dari portal.gobiz.co.id via F12 Network).
+                  </li>
+                  <li>
+                    Klik <strong>Simpan Pengaturan</strong>. Mesin EMVCo internal akan secara otomatis mengkonversi QRIS statis menjadi dinamis setiap ada transaksi baru.
+                  </li>
+                </ol>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-slate-300">
+                💡 <strong className="text-emerald-400">Tips Pengujian:</strong> Setelah memasukkan token, buka menu <strong>QR Tools</strong> di dashboard untuk melakukan simulasi generate dynamic QRIS Rp 1.000 dan pastikan nominal otomatis terkunci saat discan.
               </div>
             </div>
           )}

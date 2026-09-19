@@ -292,7 +292,7 @@ export const GatewaysView: React.FC<GatewaysViewProps> = ({ onOpenUpdateToken })
             </div>
             <div className="flex justify-between py-1 border-b border-slate-800/50">
               <span className="text-slate-400">Gateway URL:</span>
-              <span className="font-mono text-slate-200">{gopay?.gatewayUrl || "https://v1-gateway.autogopay.site"}</span>
+              <span className="font-mono text-slate-200">{gopay?.gatewayUrl || "Internal Native (Direct GoBiz / In-Memory)"}</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-800/50">
               <span className="text-slate-400">API Key / Token:</span>

@@ -1,5 +1,5 @@
 // Telegram bot notification module
-// Sends formatted transaction alerts matching the AutoGoPay style.
+// Sends formatted transaction alerts matching the native payment gateway style.
 
 use reqwest::Client;
 use chrono::FixedOffset;
