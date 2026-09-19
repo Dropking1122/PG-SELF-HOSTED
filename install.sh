@@ -77,12 +77,13 @@ read -rp "$(echo -e "${BOLD}Port Internal Shopee Daemon${RESET} [${DEFAULT_SHOPE
 SHOPEE_PORT="${INPUT_SHOPEE_PORT:-$DEFAULT_SHOPEE_PORT}"
 
 # Database Configuration (Nama & User diacak otomatis demi keamanan tingkat tinggi)
+# Catatan PostgreSQL: Nama user tidak boleh berawalan 'pg_' karena reserved internal role
 RAND_SUFFIX=$(openssl rand -hex 4)
-DEFAULT_DB_NAME="pg_db_${RAND_SUFFIX}"
+DEFAULT_DB_NAME="revd_db_${RAND_SUFFIX}"
 read -rp "$(echo -e "${BOLD}Nama Database PostgreSQL (Acak Otomatis)${RESET} [${DEFAULT_DB_NAME}]: ")" INPUT_DB_NAME
 DB_NAME="${INPUT_DB_NAME:-$DEFAULT_DB_NAME}"
 
-DEFAULT_DB_USER="pg_usr_${RAND_SUFFIX}"
+DEFAULT_DB_USER="revd_usr_${RAND_SUFFIX}"
 read -rp "$(echo -e "${BOLD}Username Database PostgreSQL (Acak Otomatis)${RESET} [${DEFAULT_DB_USER}]: ")" INPUT_DB_USER
 DB_USER="${INPUT_DB_USER:-$DEFAULT_DB_USER}"
 

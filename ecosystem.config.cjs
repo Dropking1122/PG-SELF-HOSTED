@@ -7,7 +7,7 @@ module.exports = {
       args: "src/index.ts",
       env: {
         NODE_ENV: "production",
-        PORT: 7100,
+        PORT: 7150,
       },
       max_memory_restart: "400M",
       autorestart: true,
