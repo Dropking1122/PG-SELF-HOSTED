@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment Variables (NEVER COMMIT)
+.env
+.env.local
+.env.*.local
+Shopee/.env
+Gopay/.env
+
+# Production build artifacts
+dist/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
