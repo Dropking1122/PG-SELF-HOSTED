@@ -161,6 +161,9 @@ router.get("/branding", async (_req: Request, res: Response) => {
         appFaviconUrl: cfg["app_favicon_url"] || "",
         appFooterText: cfg["app_footer_text"] || "© 2026 REVD PAYMENT. All rights reserved.",
         themeColor: cfg["app_theme_color"] || "emerald",
+        csTelegramEnabled: cfg["cs_telegram_enabled"] !== "false",
+        csTelegramUsername: cfg["cs_telegram_username"] || "ValltzID",
+        csTelegramLabel: cfg["cs_telegram_label"] || "Bantuan (@ValltzID)",
       },
     });
   } catch (err: any) {
@@ -173,6 +176,9 @@ router.get("/branding", async (_req: Request, res: Response) => {
         appFaviconUrl: "",
         appFooterText: "© 2026 REVD PAYMENT. All rights reserved.",
         themeColor: "emerald",
+        csTelegramEnabled: true,
+        csTelegramUsername: "ValltzID",
+        csTelegramLabel: "Bantuan (@ValltzID)",
       },
     });
   }
@@ -886,6 +892,9 @@ router.get("/settings", async (_req: Request, res: Response) => {
           app_favicon_url: cfg["app_favicon_url"] || "",
           app_footer_text: cfg["app_footer_text"] || "© 2026 REVD PAYMENT. All rights reserved.",
           theme_color: cfg["app_theme_color"] || "emerald",
+          cs_telegram_enabled: cfg["cs_telegram_enabled"] !== "false",
+          cs_telegram_username: cfg["cs_telegram_username"] || "ValltzID",
+          cs_telegram_label: cfg["cs_telegram_label"] || "Bantuan (@ValltzID)",
         },
       },
     });
@@ -992,6 +1001,15 @@ router.post("/settings", async (req: Request, res: Response) => {
       }
       if (branding.theme_color !== undefined) {
         await upsertConfig("app_theme_color", String(branding.theme_color).trim());
+      }
+      if (branding.cs_telegram_enabled !== undefined) {
+        await upsertConfig("cs_telegram_enabled", branding.cs_telegram_enabled ? "true" : "false");
+      }
+      if (branding.cs_telegram_username !== undefined) {
+        await upsertConfig("cs_telegram_username", String(branding.cs_telegram_username).trim().replace(/^@/, ""));
+      }
+      if (branding.cs_telegram_label !== undefined) {
+        await upsertConfig("cs_telegram_label", String(branding.cs_telegram_label).trim());
       }
     }
 

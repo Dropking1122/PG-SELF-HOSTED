@@ -27,6 +27,9 @@ export interface BrandingConfig {
   appFaviconUrl?: string;
   appFooterText?: string;
   themeColor?: string;
+  csTelegramEnabled?: boolean;
+  csTelegramUsername?: string;
+  csTelegramLabel?: string;
 }
 
 interface SidebarLayoutProps {

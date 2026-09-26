@@ -98,6 +98,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
       app_favicon_url: "",
       app_footer_text: "© 2026 REVD PAYMENT. All rights reserved.",
       theme_color: "emerald",
+      cs_telegram_enabled: true,
+      cs_telegram_username: "ValltzID",
+      cs_telegram_label: "Bantuan (@ValltzID)",
     },
   });
 
@@ -141,6 +144,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             app_favicon_url: json.data.branding?.app_favicon_url || "",
             app_footer_text: json.data.branding?.app_footer_text || "© 2026 REVD PAYMENT. All rights reserved.",
             theme_color: json.data.branding?.theme_color || "emerald",
+            cs_telegram_enabled: json.data.branding?.cs_telegram_enabled !== false,
+            cs_telegram_username: json.data.branding?.cs_telegram_username || "ValltzID",
+            cs_telegram_label: json.data.branding?.cs_telegram_label || "Bantuan (@ValltzID)",
           },
         });
       }
@@ -993,6 +999,67 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                   <p className="text-[11px] text-slate-500">
                     Teks footer di bagian bawah navigasi sidebar admin dan kartu login.
                   </p>
+                </div>
+
+                {/* CS Telegram Floating Button Settings */}
+                <div className="pt-3 border-t border-slate-800 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <span className="text-xs font-semibold text-slate-300 block">Tombol Bantuan Telegram (Floating CS)</span>
+                      <p className="text-[11px] text-slate-500">
+                        Kontrol aktifkan atau nonaktifkan tombol bantuan chat melayang pada portal tenant & landing page.
+                      </p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={formData.branding.cs_telegram_enabled}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            branding: { ...formData.branding, cs_telegram_enabled: e.target.checked },
+                          })
+                        }
+                        className="sr-only peer"
+                      />
+                      <div className="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </label>
+                  </div>
+
+                  {formData.branding.cs_telegram_enabled && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-400">Username Telegram CS</label>
+                        <input
+                          type="text"
+                          value={formData.branding.cs_telegram_username}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              branding: { ...formData.branding, cs_telegram_username: e.target.value },
+                            })
+                          }
+                          placeholder="ValltzID"
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-medium text-white focus:outline-hidden focus:border-emerald-500 font-mono"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-400">Label Teks Tombol</label>
+                        <input
+                          type="text"
+                          value={formData.branding.cs_telegram_label}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              branding: { ...formData.branding, cs_telegram_label: e.target.value },
+                            })
+                          }
+                          placeholder="Bantuan (@ValltzID)"
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-medium text-white focus:outline-hidden focus:border-emerald-500"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
