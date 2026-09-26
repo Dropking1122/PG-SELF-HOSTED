@@ -291,8 +291,8 @@ export const GatewaysView: React.FC<GatewaysViewProps> = ({ onOpenUpdateToken })
               </span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-800/50">
-              <span className="text-slate-400">Metode Engine:</span>
-              <span className="font-mono text-emerald-400 font-medium">100% Internal Native (Tanpa URL Luar)</span>
+              <span className="text-slate-400">Engine Integrasi:</span>
+              <span className="font-mono text-emerald-400 font-medium">Direct Merchant Engine (EMVCo)</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-800/50">
               <span className="text-slate-400">Konfigurasi:</span>
@@ -301,8 +301,8 @@ export const GatewaysView: React.FC<GatewaysViewProps> = ({ onOpenUpdateToken })
               </span>
             </div>
             <div className="flex justify-between py-1">
-              <span className="text-slate-400">Integrasi Type:</span>
-              <span className="font-mono text-slate-300">Direct GoBiz / In-Memory QRIS</span>
+              <span className="text-slate-400">Tipe Integrasi:</span>
+              <span className="font-mono text-slate-300">GoBiz Core Merchant</span>
             </div>
           </div>
 
