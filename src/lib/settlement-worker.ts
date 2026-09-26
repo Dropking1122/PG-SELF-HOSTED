@@ -16,16 +16,16 @@ async function checkPendingTransactionsOnce(): Promise<void> {
 
   try {
     const now = new Date();
-    const thirtyMinutesAgo = new Date(now.getTime() - 30 * 60 * 1000);
+    const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
 
-    // 1. Ambil transaksi yang masih 'pending' dalam 30 menit terakhir
+    // 1. Ambil transaksi yang masih 'pending' dalam 24 jam terakhir
     const pendingList = await db
       .select()
       .from(pgTransactionsTable)
       .where(
         and(
           eq(pgTransactionsTable.status, "pending"),
-          gte(pgTransactionsTable.createdAt, thirtyMinutesAgo)
+          gte(pgTransactionsTable.createdAt, twentyFourHoursAgo)
         )
       );
 
@@ -34,14 +34,7 @@ async function checkPendingTransactionsOnce(): Promise<void> {
     }
 
     for (const tx of pendingList) {
-      // Cek apakah sudah expired secara konfigurasi
-      if (tx.expiresAt && tx.expiresAt < now) {
-        await db
-          .update(pgTransactionsTable)
-          .set({ status: "expired" })
-          .where(eq(pgTransactionsTable.id, tx.id));
-        continue;
-      }
+      const isPastExpiry = Boolean(tx.expiresAt && tx.expiresAt < now);
 
       try {
         if (tx.provider === "shopeepay" || tx.provider === "auto") {
@@ -141,6 +134,14 @@ async function checkPendingTransactionsOnce(): Promise<void> {
           "settlement",
           `Gagal cek status transaksi #${tx.id} (${tx.orderId}): ${checkErr?.message}`
         );
+      }
+
+      // Jika pembayaran belum terdeteksi dan transaksi telah melewati batas waktu, tandai expired
+      if (isPastExpiry) {
+        await db
+          .update(pgTransactionsTable)
+          .set({ status: "expired" })
+          .where(and(eq(pgTransactionsTable.id, tx.id), eq(pgTransactionsTable.status, "pending")));
       }
     }
   } catch (err: any) {

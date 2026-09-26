@@ -198,20 +198,81 @@ router.post("/payments/create-qris", authenticateClient, async (req: Request, re
   }
 });
 
+// Helper untuk mencari transaksi dengan prioritas orderId guna menghindari tabrakan ID numerik
+async function findTransactionByIdentifier(identifier: string) {
+  const [byOrder] = await db
+    .select()
+    .from(pgTransactionsTable)
+    .where(eq(pgTransactionsTable.orderId, String(identifier)));
+  if (byOrder) return byOrder;
+
+  const numId = parseInt(String(identifier), 10);
+  if (!isNaN(numId) && String(numId) === String(identifier)) {
+    const [byId] = await db
+      .select()
+      .from(pgTransactionsTable)
+      .where(eq(pgTransactionsTable.id, numId));
+    if (byId) return byId;
+  }
+  return null;
+}
+
+// ── BRANDING CONFIG (PUBLIC ALIAS) ───────────────────────────────────────
+router.get("/branding", async (_req: Request, res: Response) => {
+  try {
+    const rows = await db.select().from(pgProviderConfigsTable);
+    const cfg: Record<string, string> = {};
+    rows.forEach((r) => (cfg[r.key] = r.value));
+    res.json({
+      success: true,
+      data: {
+        app_name: cfg["app_name"] || "REVD PAYMENT",
+        app_tagline: cfg["app_tagline"] || "Central Payment Gateway Hub",
+        app_logo_url: cfg["app_logo_url"] || "",
+        app_favicon_url: cfg["app_favicon_url"] || "",
+        app_footer_text: cfg["app_footer_text"] || "© 2026 REVD PAYMENT. All rights reserved.",
+        theme_color: cfg["app_theme_color"] || "emerald",
+      },
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Server error" });
+  }
+});
+
 // ── GET PAYMENT STATUS ───────────────────────────────────────────────────
 router.get("/payments/:id/status", authenticateClient, async (req: Request, res: Response) => {
   try {
     const rawId = String(req.params.id);
-    const numId = parseInt(rawId, 10);
+    const tx = await findTransactionByIdentifier(rawId);
 
-    const [tx] = await db
-      .select()
-      .from(pgTransactionsTable)
-      .where(
-        !isNaN(numId) && String(numId) === rawId
-          ? eq(pgTransactionsTable.id, numId)
-          : eq(pgTransactionsTable.orderId, rawId)
-      );
+    if (!tx) {
+      res.status(404).json({ success: false, error: "Transaction not found" });
+      return;
+    }
+
+    res.json({
+      success: true,
+      data: {
+        transaction_id: tx.id,
+        order_id: tx.orderId,
+        provider: tx.provider,
+        amount: Number(tx.amount),
+        status: tx.status,
+        paid: tx.status === "paid",
+        paid_at: tx.paidAt?.toISOString() ?? null,
+        expires_at: tx.expiresAt?.toISOString() ?? null,
+      },
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Server error" });
+  }
+});
+
+// ── GET PAYMENT CHECK ALIAS (FOR INTEGRATION COMPATIBILITY) ──────────────
+router.get("/payments/check/:id", authenticateClient, async (req: Request, res: Response) => {
+  try {
+    const rawId = String(req.params.id);
+    const tx = await findTransactionByIdentifier(rawId);
 
     if (!tx) {
       res.status(404).json({ success: false, error: "Transaction not found" });
@@ -248,15 +309,7 @@ router.post("/payments/check", authenticateClient, async (req: Request, res: Res
       return;
     }
 
-    const numId = parseInt(String(identifier), 10);
-    const [tx] = await db
-      .select()
-      .from(pgTransactionsTable)
-      .where(
-        !isNaN(numId) && String(numId) === String(identifier)
-          ? eq(pgTransactionsTable.id, numId)
-          : eq(pgTransactionsTable.orderId, String(identifier))
-      );
+    const tx = await findTransactionByIdentifier(String(identifier));
 
     if (!tx) {
       res.status(404).json({ success: false, error: "Transaction not found" });

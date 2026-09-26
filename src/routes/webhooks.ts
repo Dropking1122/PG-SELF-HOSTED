@@ -57,7 +57,7 @@ export async function dispatchPaymentSettled(tx: any): Promise<void> {
     transaction_id: tx.id,
     provider: tx.provider,
     amount: Number(tx.amount),
-    total_payment: Number(tx.totalPayment || tx.amount),
+    total_payment: Number(tx.totalAmount || tx.amount),
     status: "paid",
     paid_at: tx.paidAt ? new Date(tx.paidAt).toISOString() : new Date().toISOString(),
     issuer: tx.issuer || tx.provider,

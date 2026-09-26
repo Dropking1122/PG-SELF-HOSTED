@@ -209,12 +209,12 @@ export class GoPayProvider {
             const txStatus = (tx.status || tx.transaction_status || "").toLowerCase();
             const txOrderSn = tx.order_id || tx.reference_id || "";
 
-            const isMatchingAmount = amount ? Math.abs(txAmount - amount) < 1 : true;
-            const isMatchingOrder = orderId ? txOrderSn === orderId : true;
+            const isMatchingAmount = amount ? Math.abs(txAmount - amount) < 1 : false;
+            const isMatchingOrder = orderId ? txOrderSn === orderId : false;
 
             if (
               (txStatus === "settlement" || txStatus === "success" || txStatus === "paid") &&
-              (isMatchingOrder || (isMatchingAmount && !orderId))
+              (isMatchingOrder || isMatchingAmount)
             ) {
               return {
                 paid: true,

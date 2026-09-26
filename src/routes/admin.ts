@@ -19,6 +19,7 @@ import { ShopeePayProvider } from "../providers/shopeepay.js";
 import { GoPayProvider } from "../providers/gopay.js";
 import { decodeQRFromBuffer } from "../lib/qr-decoder.js";
 import { dispatchWebhook } from "../lib/webhook-dispatcher.js";
+import { dispatchPaymentSettled } from "./webhooks.js";
 import { logger } from "../lib/logger.js";
 import { liveEvents } from "../lib/events.js";
 import fs from "fs";
@@ -59,7 +60,14 @@ async function requireAdminAuth(req: Request, res: Response, next: NextFunction)
 
   const currentSecret = await getAdminSecret();
 
-  if (!token || (!activeSessions.has(token) && token !== currentSecret)) {
+  let isSecretValid = false;
+  if (token && currentSecret && token.length === currentSecret.length) {
+    try {
+      isSecretValid = crypto.timingSafeEqual(Buffer.from(token), Buffer.from(currentSecret));
+    } catch { isSecretValid = false; }
+  }
+
+  if (!token || (!activeSessions.has(token) && !isSecretValid)) {
     res.status(401).json({ success: false, error: "Unauthorized. Silakan login terlebih dahulu." });
     return;
   }
@@ -498,18 +506,13 @@ router.post("/transactions/:id/check", async (req: Request, res: Response) => {
             paidAt,
           });
 
-          if (tx.callbackUrl) {
-            fetch(tx.callbackUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                order_id: tx.orderId,
-                status: "paid",
-                amount: Number(tx.amount),
-                paid_at: paidAt.toISOString(),
-              }),
-            }).catch(() => {});
-          }
+          await dispatchPaymentSettled({
+            ...tx,
+            status: "paid",
+            paidAt,
+            providerTxId: shopeeRes.transactionId || tx.providerTxId,
+            issuer: shopeeRes.issuer || "ShopeePay",
+          });
         }
 
         res.json({ success: true, paid: true, message: "Pembayaran terdeteksi lunas!" });
@@ -537,6 +540,13 @@ router.post("/transactions/:id/check", async (req: Request, res: Response) => {
             amount: Number(tx.amount),
             provider: tx.provider,
             paidAt,
+          });
+
+          await dispatchPaymentSettled({
+            ...tx,
+            status: "paid",
+            paidAt,
+            issuer: gopayRes.issuer || "GoPay",
           });
         }
         res.json({ success: true, paid: true, message: "Pembayaran terdeteksi lunas!" });

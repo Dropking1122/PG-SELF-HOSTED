@@ -25,14 +25,19 @@ app.use((_req, res, next) => {
   next();
 });
 
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(",").map((s) => s.trim())
+  : null;
+
 app.use(cors({
-  origin: [
-    'https://pg.revdstore.app',
-    'https://canva.revdstore.app',
-    'http://localhost:3030',
-    'http://127.0.0.1:3030',
-    /^http:\/\/38\.47\.85\.35(:\d+)?$/,
-  ],
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins) {
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(null, false);
+    }
+    return callback(null, true);
+  },
   credentials: true,
 }));
 app.use(express.json({ limit: "5mb" }));

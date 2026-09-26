@@ -13,6 +13,13 @@ const app = express();
 const PORT = process.env.SHOPEE_PORT || (process.env.PORT && process.env.PORT !== '5000' ? process.env.PORT : 4000);
 
 // ====== Konfigurasi dari .env ======
+// Coba muat dari folder Shopee/.env atau parent ../.env
+const envPaths = [path.join(__dirname, '.env'), path.join(__dirname, '..', '.env')];
+for (const p of envPaths) {
+  if (fs.existsSync(p)) {
+    require('dotenv').config({ path: p });
+  }
+}
 let shopeeToken = process.env.SHOPEE_TOKEN || '';
 const apiKey = process.env.API_KEY || '';
 const telegramBotToken = process.env.TELEGRAM_BOT_TOKEN || '';
@@ -60,7 +67,7 @@ const statusMap = {
   5: 'expired',
 };
 
-app.use(cors({ origin: '*', credentials: true }));
+app.use(cors({ origin: '*' }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
