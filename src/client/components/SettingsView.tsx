@@ -240,7 +240,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-1">
               <Zap className="w-3.5 h-3.5" />
-              100% Native Internal Engine
+              Direct Merchant Engine (EMVCo)
             </div>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
               Pengaturan Gateway & Webhook
@@ -465,12 +465,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      GoPay / GoBiz (100% Native)
+                      GoPay / GoBiz (Merchant Engine)
                       {formData.gopay.enabled && (
                         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                       )}
                     </h3>
-                    <p className="text-[11px] text-slate-400">Mesin EMVCo Lokal (Zero Third-Party Gateway)</p>
+                    <p className="text-[11px] text-slate-400">Engine Integrasi Direct EMVCo</p>
                   </div>
                 </div>
                 <button
@@ -511,7 +511,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                     className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white focus:outline-hidden focus:border-emerald-500 resize-none"
                   />
                   <p className="text-[10px] text-slate-500">
-                    Sistem secara lokal menyuntikkan nominal (Tag 54) dan menghitung ulang CRC16 tanpa melewati relay luar.
+                    Sistem secara lokal menyuntikkan nominal (Tag 54) dan menghitung ulang CRC16 secara internal.
                   </p>
                 </div>
 
@@ -550,8 +550,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                 </div>
 
                 <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/20 text-xs text-slate-300 leading-relaxed">
-                  <span className="font-semibold text-emerald-400">100% Mandiri & Bebas Pihak Ketiga: </span>
-                  Sistem bekerja secara direct tanpa gateway perantara. Stiker QRIS merchant Anda langsung diolah menjadi dinamis secara lokal in-memory dan diverifikasi langsung ke provider.
+                  <span className="font-semibold text-emerald-400">Arsitektur Direct Merchant: </span>
+                  Sistem memproses string QRIS statis menjadi dinamis secara in-memory sesuai standar EMVCo dan melakukan verifikasi mutasi langsung ke server merchant resmi.
                 </div>
               </div>
             </div>

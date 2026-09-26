@@ -57,10 +57,10 @@ export const DocumentationView: React.FC = () => {
             Dokumentasi Pengembang & Integrasi API
           </div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            Panduan Integrasi Payment Gateway (100% Native)
+            Panduan Integrasi Payment Gateway
           </h2>
           <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-            Dokumentasi lengkap untuk menghubungkan bot WhatsApp, toko online, website e-commerce, atau aplikasi pihak ketiga dengan mesin QRIS dinamis mandiri tanpa perantara.
+            Spesifikasi teknis dan panduan integrasi API untuk menghubungkan aplikasi, bot WhatsApp, toko online, dan sistem kasir dengan gateway QRIS dinamis berbasis standar EMVCo.
           </p>
         </div>
       </div>
@@ -147,7 +147,7 @@ export const DocumentationView: React.FC = () => {
                   Ringkasan & Alur Kerja Integrasi
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Payment Gateway ini beroperasi secara 100% internal (Native EMVCo). Tidak ada perantara berbayar dan tidak ada potongan fee pihak ketiga.
+                  Payment gateway ini mengimplementasikan engine QRIS dinamis berbasis standar EMVCo dengan settlement langsung ke akun merchant resmi Anda.
                 </p>
               </div>
 
@@ -159,7 +159,7 @@ export const DocumentationView: React.FC = () => {
                   </div>
                   <h4 className="text-xs font-bold text-slate-900 dark:text-white">Generate QRIS</h4>
                   <p className="text-[11px] text-slate-400 leading-relaxed">
-                    Aplikasi klien menembak endpoint <code className="text-emerald-400 font-mono">/payments/create-qris</code> dengan membawa nominal dan order_id.
+                    Aplikasi klien mengirimkan request ke endpoint <code className="text-emerald-400 font-mono">/payments/create-qris</code> dengan membawa nominal dan order_id.
                   </p>
                 </div>
 
@@ -473,7 +473,7 @@ app.post("/api/webhook/payment", (req, res) => {
                   Panduan Mengambil & Memasukkan Token ShopeePay & GoPay
                 </h3>
                 <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  Langkah praktis menghubungkan akun merchant resmi Anda ke gateway ini tanpa biaya pihak ketiga perantara (100% BYOA).
+                  Panduan konfigurasi kredensial merchant resmi pada sistem gateway (Bring Your Own Account).
                 </p>
               </div>
 
@@ -509,7 +509,7 @@ app.post("/api/webhook/payment", (req, res) => {
               <div className="p-4 rounded-xl bg-slate-950/80 border border-emerald-500/20 space-y-3">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-emerald-400"></div>
-                  <h4 className="text-sm font-bold text-emerald-300">2. GoPay / GoBiz (Native Direct QRIS)</h4>
+                  <h4 className="text-sm font-bold text-emerald-300">2. GoPay / GoBiz (Merchant Engine)</h4>
                 </div>
                 <ol className="list-decimal list-inside space-y-2 text-xs text-slate-300 leading-relaxed">
                   <li>
@@ -522,7 +522,7 @@ app.post("/api/webhook/payment", (req, res) => {
                     <strong className="text-white">(Opsional) GoBiz Sync:</strong> Jika ingin sinkronisasi cek saldo otomatis, masukkan Merchant ID (dari aplikasi GoBiz) dan GoBiz Bearer Token (dari portal.gobiz.co.id via F12 Network).
                   </li>
                   <li>
-                    Klik <strong>Simpan Pengaturan</strong>. Mesin EMVCo internal akan secara otomatis mengkonversi QRIS statis menjadi dinamis setiap ada transaksi baru.
+                    Klik <strong>Simpan Pengaturan</strong>. Engine EMVCo internal secara otomatis mengonversi string QRIS statis menjadi format dinamis untuk setiap transaksi baru.
                   </li>
                 </ol>
               </div>
