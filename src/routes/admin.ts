@@ -23,6 +23,7 @@ import { dispatchPaymentSettled } from "./webhooks.js";
 import { logger } from "../lib/logger.js";
 import { liveEvents } from "../lib/events.js";
 import fs from "fs";
+import path from "path";
 
 const router = Router();
 
@@ -174,6 +175,87 @@ router.get("/branding", async (_req: Request, res: Response) => {
         themeColor: "emerald",
       },
     });
+  }
+});
+
+// ── HELPER: SAVE OR UPDATE CONFIG IN DATABASE ──────────────────────────────
+async function saveConfigKey(key: string, value: string) {
+  await db
+    .insert(pgProviderConfigsTable)
+    .values({ key, value })
+    .onConflictDoUpdate({
+      target: pgProviderConfigsTable.key,
+      set: { value, updatedAt: new Date() },
+    });
+}
+
+// ── UPLOAD BRANDING ASSETS (LOGO / FAVICON) ────────────────────────────────
+router.post("/branding/upload", requireAdminAuth, async (req: Request, res: Response) => {
+  try {
+    const { type, fileName, fileData } = req.body;
+    if (!fileData || typeof fileData !== "string") {
+      return res.status(400).json({ success: false, error: "fileData wajib disertakan dalam format base64 / data URL" });
+    }
+    if (type !== "logo" && type !== "favicon") {
+      return res.status(400).json({ success: false, error: "Tipe file tidak valid. Gunakan 'logo' atau 'favicon'." });
+    }
+
+    const matches = fileData.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+    let buffer: Buffer;
+    let ext = type === "favicon" ? "ico" : "png";
+
+    if (matches && matches.length === 3) {
+      const mimeType = matches[1].toLowerCase();
+      if (mimeType.includes("svg")) ext = "svg";
+      else if (mimeType.includes("ico") || mimeType.includes("icon")) ext = "ico";
+      else if (mimeType.includes("webp")) ext = "webp";
+      else if (mimeType.includes("jpeg") || mimeType.includes("jpg")) ext = "jpg";
+      else if (mimeType.includes("png")) ext = "png";
+      buffer = Buffer.from(matches[2], "base64");
+    } else {
+      buffer = Buffer.from(fileData, "base64");
+      if (fileName && typeof fileName === "string") {
+        const parts = fileName.split(".");
+        if (parts.length > 1) {
+          const safeExt = parts.pop()?.toLowerCase();
+          if (safeExt && ["png", "jpg", "jpeg", "svg", "ico", "webp"].includes(safeExt)) {
+            ext = safeExt;
+          }
+        }
+      }
+    }
+
+    if (buffer.length > 4 * 1024 * 1024) {
+      return res.status(400).json({ success: false, error: "Ukuran file terlalu besar. Maksimal 4MB." });
+    }
+
+    const uploadsDir = path.join(process.cwd(), "uploads");
+    if (!fs.existsSync(uploadsDir)) {
+      fs.mkdirSync(uploadsDir, { recursive: true });
+    }
+
+    const timestamp = Date.now();
+    const outFileName = `${type}-${timestamp}.${ext}`;
+    const filePath = path.join(uploadsDir, outFileName);
+
+    await fs.promises.writeFile(filePath, buffer);
+
+    const relativeUrl = `/uploads/${outFileName}`;
+
+    if (type === "logo") {
+      await saveConfigKey("app_logo_url", relativeUrl);
+    } else if (type === "favicon") {
+      await saveConfigKey("app_favicon_url", relativeUrl);
+    }
+
+    res.json({
+      success: true,
+      url: relativeUrl,
+      fileName: outFileName,
+    });
+  } catch (err: any) {
+    console.error("Upload branding error:", err);
+    res.status(500).json({ success: false, error: err?.message || "Gagal mengunggah file branding" });
   }
 });
 

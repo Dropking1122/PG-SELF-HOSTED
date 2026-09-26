@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import path from "path";
+import fs from "fs";
 import dotenv from "dotenv";
 import QRCode from "qrcode";
 import apiV1Router from "./routes/api-v1.js";
@@ -93,6 +94,13 @@ app.use("/api/v1", apiV1Router);
 app.use("/api/admin", adminRouter);
 app.use(webhooksRouter);
 
+// ── UPLOADS STATIC ASSETS ────────────────────────────────────────────────
+const uploadsDir = path.join(process.cwd(), "uploads");
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+app.use("/uploads", express.static(uploadsDir));
+
 // ── FRONTEND DASHBOARD STATIC ASSETS & SPA FALLBACK ───────────────────────
 const distDir = path.join(process.cwd(), "dist");
 app.use(express.static(distDir));
@@ -103,6 +111,7 @@ app.get("*", (req, res, next) => {
     req.path.startsWith("/api/") ||
     req.path === "/api" ||
     req.path.startsWith("/qr/") ||
+    req.path.startsWith("/uploads/") ||
     req.path === "/health" ||
     req.path === "/shopeepay" ||
     req.path === "/gopay" ||

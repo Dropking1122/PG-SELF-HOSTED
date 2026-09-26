@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Settings,
   Save,
@@ -28,6 +28,7 @@ import {
   Image as ImageIcon,
   Sparkles,
   ExternalLink,
+  Upload,
 } from "lucide-react";
 import { apiFetch } from "../lib/api";
 
@@ -57,6 +58,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
     responseBody?: string;
     message: string;
   } | null>(null);
+
+  // Branding Upload State
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const faviconInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingFavicon, setUploadingFavicon] = useState(false);
 
   const [formData, setFormData] = useState({
     shopeepay: {
@@ -221,6 +228,59 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
     } finally {
       setTestingWebhook(false);
     }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "logo" | "favicon") => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 4 * 1024 * 1024) {
+      alert("Ukuran file maksimal 4MB");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64Data = reader.result as string;
+      if (type === "logo") setUploadingLogo(true);
+      else setUploadingFavicon(true);
+
+      try {
+        const res = await apiFetch("/api/admin/branding/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type,
+            fileName: file.name,
+            fileData: base64Data,
+          }),
+        });
+        const json = await res.json();
+        if (json.success && json.url) {
+          setFormData((prev) => ({
+            ...prev,
+            branding: {
+              ...prev.branding,
+              [type === "logo" ? "app_logo_url" : "app_favicon_url"]: json.url,
+            },
+          }));
+          setStatusMsg({
+            ok: true,
+            message: `${type === "logo" ? "Logo" : "Favicon"} berhasil diunggah dan disimpan!`,
+          });
+        } else {
+          alert(json.error || "Gagal mengunggah file");
+        }
+      } catch (err: any) {
+        alert("Gagal mengunggah file: " + (err?.message || "Kesalahan jaringan"));
+      } finally {
+        if (type === "logo") setUploadingLogo(false);
+        else setUploadingFavicon(false);
+        // Reset file input value so user can re-upload same file if desired
+        if (e.target) e.target.value = "";
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   if (loading) {
@@ -758,83 +818,157 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                   </p>
                 </div>
 
-                {/* App Logo URL */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
-                    <span>URL Gambar Logo Web</span>
-                    <span className="text-[10px] text-slate-500 font-mono">PNG / SVG / JPG / WebP</span>
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="url"
-                      value={formData.branding.app_logo_url}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          branding: { ...formData.branding, app_logo_url: e.target.value },
-                        })
-                      }
-                      placeholder="https://domain.com/logo.png (atau kosongkan untuk monogram PG)"
-                      className="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white focus:outline-hidden focus:border-emerald-500"
-                    />
-                    {formData.branding.app_logo_url && (
-                      <button
-                        type="button"
-                        onClick={() =>
+                {/* App Logo */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-slate-300">Logo Portal Web</label>
+                    <span className="text-[10px] text-slate-500 font-mono">PNG / SVG / JPG / WebP (Maks 4MB)</span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    {/* Preview Thumbnail */}
+                    <div className="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+                      {formData.branding.app_logo_url ? (
+                        <img
+                          src={formData.branding.app_logo_url}
+                          alt="Preview Logo"
+                          className="w-full h-full object-contain p-1"
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = "none";
+                          }}
+                        />
+                      ) : (
+                        <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center font-black text-white text-xs shadow-xs">
+                          PG
+                        </div>
+                      )}
+                    </div>
+
+                    {/* URL Input & Upload Action */}
+                    <div className="flex-1 flex gap-2">
+                      <input
+                        type="text"
+                        value={formData.branding.app_logo_url}
+                        onChange={(e) =>
                           setFormData({
                             ...formData,
-                            branding: { ...formData.branding, app_logo_url: "" },
+                            branding: { ...formData.branding, app_logo_url: e.target.value },
                           })
                         }
-                        className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-400 hover:text-white"
-                        title="Kosongkan logo dan pakai default monogram"
+                        placeholder="Pilih file atau masukkan URL gambar..."
+                        className="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white focus:outline-hidden focus:border-emerald-500"
+                      />
+                      <input
+                        type="file"
+                        ref={logoInputRef}
+                        onChange={(e) => handleFileUpload(e, "logo")}
+                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => logoInputRef.current?.click()}
+                        disabled={uploadingLogo}
+                        className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 shadow-sm shadow-emerald-500/10 disabled:opacity-50"
                       >
-                        Reset Default
+                        <Upload className={`w-3.5 h-3.5 ${uploadingLogo ? "animate-bounce" : ""}`} />
+                        <span>{uploadingLogo ? "Mengunggah..." : "Upload Logo"}</span>
                       </button>
-                    )}
+                      {formData.branding.app_logo_url && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFormData({
+                              ...formData,
+                              branding: { ...formData.branding, app_logo_url: "" },
+                            })
+                          }
+                          className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-400 hover:text-white shrink-0"
+                          title="Hapus logo dan pakai default monogram"
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    Tautan gambar logo. Jika dikosongkan, sistem otomatis memakai monogram <b>PG</b> bergaya emerald.
+                    Gambar logo yang tampil pada sidebar navigasi, header mobile, dan form login admin.
                   </p>
                 </div>
 
-                {/* App Favicon URL */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
-                    <span>URL Ikon Favicon Browser</span>
-                    <span className="text-[10px] text-slate-500 font-mono">.ico / .png / .svg</span>
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="url"
-                      value={formData.branding.app_favicon_url}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          branding: { ...formData.branding, app_favicon_url: e.target.value },
-                        })
-                      }
-                      placeholder="https://domain.com/favicon.ico"
-                      className="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white focus:outline-hidden focus:border-emerald-500"
-                    />
-                    {formData.branding.app_favicon_url && (
-                      <button
-                        type="button"
-                        onClick={() =>
+                {/* App Favicon */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-slate-300">Favicon Tab Browser</label>
+                    <span className="text-[10px] text-slate-500 font-mono">.ico / .png / .svg / .webp (Maks 4MB)</span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    {/* Preview Thumbnail */}
+                    <div className="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+                      {formData.branding.app_favicon_url ? (
+                        <img
+                          src={formData.branding.app_favicon_url}
+                          alt="Preview Favicon"
+                          className="w-6 h-6 object-contain"
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = "none";
+                          }}
+                        />
+                      ) : (
+                        <Globe className="w-5 h-5 text-slate-500" />
+                      )}
+                    </div>
+
+                    {/* URL Input & Upload Action */}
+                    <div className="flex-1 flex gap-2">
+                      <input
+                        type="text"
+                        value={formData.branding.app_favicon_url}
+                        onChange={(e) =>
                           setFormData({
                             ...formData,
-                            branding: { ...formData.branding, app_favicon_url: "" },
+                            branding: { ...formData.branding, app_favicon_url: e.target.value },
                           })
                         }
-                        className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-400 hover:text-white"
-                        title="Kosongkan favicon"
+                        placeholder="Pilih file atau masukkan URL favicon..."
+                        className="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white focus:outline-hidden focus:border-emerald-500"
+                      />
+                      <input
+                        type="file"
+                        ref={faviconInputRef}
+                        onChange={(e) => handleFileUpload(e, "favicon")}
+                        accept="image/x-icon,image/vnd.microsoft.icon,image/png,image/svg+xml,image/webp"
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => faviconInputRef.current?.click()}
+                        disabled={uploadingFavicon}
+                        className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 shadow-sm shadow-emerald-500/10 disabled:opacity-50"
                       >
-                        Reset
+                        <Upload className={`w-3.5 h-3.5 ${uploadingFavicon ? "animate-bounce" : ""}`} />
+                        <span>{uploadingFavicon ? "Mengunggah..." : "Upload Favicon"}</span>
                       </button>
-                    )}
+                      {formData.branding.app_favicon_url && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFormData({
+                              ...formData,
+                              branding: { ...formData.branding, app_favicon_url: "" },
+                            })
+                          }
+                          className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-400 hover:text-white shrink-0"
+                          title="Hapus favicon"
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    Ikon tab browser (favicon). Saat disimpan, tab browser Anda otomatis berubah seketika.
+                    Ikon tab browser (favicon). Setelah diunggah dan disimpan, ikon tab browser langsung diperbarui seketika.
                   </p>
                 </div>
 
