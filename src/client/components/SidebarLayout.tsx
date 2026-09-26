@@ -353,6 +353,14 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           {children}
         </main>
+
+        {/* Footer */}
+        <footer className="px-4 sm:px-6 lg:px-8 py-6 border-t border-slate-200 dark:border-slate-800/60">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400 dark:text-slate-500">
+            <span>{branding?.appFooterText || "© 2026 REVD PAYMENT. All rights reserved."}</span>
+            <span className="font-mono">v1.0.0</span>
+          </div>
+        </footer>
       </div>
     </div>
   );
