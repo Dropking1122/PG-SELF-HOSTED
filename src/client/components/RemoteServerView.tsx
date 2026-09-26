@@ -38,7 +38,11 @@ export const RemoteServerView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [clients, setClients] = useState<ApiClient[]>([]);
   const [masterKey, setMasterKey] = useState("pg_live_revd_master");
-  const [serverUrl, setServerUrl] = useState("https://pg.revdstore.app");
+  const [serverUrl, setServerUrl] = useState(() =>
+    typeof window !== "undefined" && window.location.origin
+      ? window.location.origin
+      : "https://pg.revdstore.app"
+  );
   const [copiedKeyId, setCopiedKeyId] = useState<string | null>(null);
 
   // New Client Modal State

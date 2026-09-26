@@ -1228,7 +1228,7 @@ router.post("/webhooks/:id/resend", async (req: Request, res: Response) => {
 });
 
 // ── GET REGISTERED CLIENT APPS (MULTI-SERVER / REMOTE HOSTS) ──────────────
-router.get("/clients", async (_req: Request, res: Response) => {
+router.get("/clients", async (req: Request, res: Response) => {
   try {
     const clients = await db
       .select()
@@ -1238,12 +1238,16 @@ router.get("/clients", async (_req: Request, res: Response) => {
     // Also get master key info
     const masterKey = process.env.API_KEY || "pg_live_revd_master";
 
+    const host = req.get("x-forwarded-host") || req.get("host") || "127.0.0.1:7150";
+    const proto = req.get("x-forwarded-proto") || req.protocol || "http";
+    const requestOrigin = `${proto}://${host}`;
+
     res.json({
       success: true,
       data: {
         masterKey,
         clients,
-        serverUrl: process.env.PUBLIC_URL || "https://pg.revdstore.app",
+        serverUrl: process.env.PUBLIC_URL || requestOrigin,
       },
     });
   } catch (err: any) {
@@ -1353,23 +1357,27 @@ router.delete("/clients/:id", async (req: Request, res: Response) => {
 });
 
 // ── SERVER & MULTI-HOST INFO ───────────────────────────────────────────────
-router.get("/server-info", async (_req: Request, res: Response) => {
+router.get("/server-info", async (req: Request, res: Response) => {
   try {
     const [clientCount] = await db
       .select({ count: sql<number>`cast(count(*) as integer)` })
       .from(pgApiClientsTable);
 
+    const host = req.get("x-forwarded-host") || req.get("host") || "127.0.0.1:7150";
+    const proto = req.get("x-forwarded-proto") || req.protocol || "http";
+    const requestOrigin = `${proto}://${host}`;
+
     res.json({
       success: true,
       data: {
         status: "online",
-        domain: "https://pg.revdstore.app",
-        internalPort: 7000,
-        sslActive: true,
+        domain: process.env.PUBLIC_URL || requestOrigin,
+        internalPort: 7150,
+        sslActive: proto === "https",
         masterApiKey: process.env.API_KEY || "pg_live_revd_master",
         webhookSignatureHeader: "x-callback-signature",
         totalRegisteredClients: Number(clientCount?.count || 0),
-        firewallNote: "Hanya port 443 (HTTPS Nginx) yang perlu terbuka ke internet. Port internal 7000 dan 4000 tetap terlindungi.",
+        firewallNote: "Hanya port 443 (HTTPS Nginx) yang perlu terbuka ke internet. Port internal 7150 dan 4100 tetap terlindungi.",
       },
     });
   } catch (err: any) {
