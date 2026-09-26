@@ -1108,6 +1108,7 @@ router.get("/webhooks", async (req: Request, res: Response) => {
       success: true,
       data: {
         webhooks: rows,
+        events: rows,
         pagination: {
           page,
           limit,
