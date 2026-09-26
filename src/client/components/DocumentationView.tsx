@@ -65,27 +65,41 @@ export const DocumentationView: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Navigation Tabs (Horizontal Scrollable Pills - Never Overlays Content) */}
-      <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
-        {docSections.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeSection === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActiveSection(item.id)}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 border ${
-                isActive
-                  ? "bg-emerald-500 text-slate-950 font-bold border-emerald-400 shadow-xs"
-                  : "bg-slate-900/90 border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
+      {/* Mobile Navigation Tabs (Horizontal Scrollable Pills with Slide Indicator) */}
+      <div className="lg:hidden space-y-1.5">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400 px-1">
+          <span className="flex items-center gap-1.5">
+            <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
+            Dokumentasi
+          </span>
+          <span className="text-[10px] text-emerald-400/90 font-mono flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+            Geser menu &rarr;
+          </span>
+        </div>
+        <div className="relative">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
+            {docSections.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveSection(item.id)}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 border ${
+                    isActive
+                      ? "bg-emerald-500 text-slate-950 font-bold border-emerald-400 shadow-xs"
+                      : "bg-slate-900/90 border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="pointer-events-none absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-slate-950 to-transparent" />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
