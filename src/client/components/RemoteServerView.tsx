@@ -41,7 +41,7 @@ export const RemoteServerView: React.FC = () => {
   const [serverUrl, setServerUrl] = useState(() =>
     typeof window !== "undefined" && window.location.origin
       ? window.location.origin
-      : "https://pg.revdstore.app"
+      : ""
   );
   const [copiedKeyId, setCopiedKeyId] = useState<string | null>(null);
 
@@ -514,7 +514,7 @@ export const RemoteServerView: React.FC = () => {
               Jika bot WhatsApp (<span className="text-slate-900 dark:text-white font-semibold">revdwabot</span>) berjalan di server/VPS lain:
             </p>
             <ol className="list-decimal pl-5 space-y-1.5 leading-relaxed text-slate-600 dark:text-slate-300">
-              <li>Buka Web Admin Bot WhatsApp Anda (misal: <code className="text-emerald-600 dark:text-emerald-400 bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-mono">https://revdstore.app/admin</code>).</li>
+              <li>Buka Web Admin Bot WhatsApp Anda (misal: <code className="text-emerald-600 dark:text-emerald-400 bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-mono">https://&lt;domain-bot-anda&gt;/admin</code>).</li>
               <li>Masuk ke menu <b>Pengaturan</b> &rarr; Bagian <b>Metode Pembayaran QRIS</b>.</li>
               <li>Pilih <b>REVD Gateway (Internal)</b> lalu pilih opsi <b>Server Terpisah (Remote Domain)</b>.</li>
               <li>
@@ -525,7 +525,7 @@ export const RemoteServerView: React.FC = () => {
               </li>
               <li>Klik tombol <b>Tes Koneksi ke Hub</b> di admin bot untuk mengonfirmasi keterhubungan.</li>
               <li>
-                Di dashboard Payment Gateway ini, pastikan <b>Target Webhook Callback</b> pada client terdaftar diisi alamat webhook bot: <code className="text-emerald-600 dark:text-emerald-400 font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">https://revdstore.app/api/webhook/shopeepay</code>.
+                Di dashboard Payment Gateway ini, pastikan <b>Target Webhook Callback</b> pada client terdaftar diisi alamat webhook bot: <code className="text-emerald-600 dark:text-emerald-400 font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">https://&lt;domain-bot-anda&gt;/api/webhook/shopeepay</code>.
               </li>
             </ol>
           </div>
@@ -700,7 +700,7 @@ curl -X POST ${serverUrl}/api/v1/payments/check \\
                   type="url"
                   value={newWebhook}
                   onChange={e => setNewWebhook(e.target.value)}
-                  placeholder="https://revdstore.app/api/webhook/shopeepay"
+                  placeholder="https://toko-anda.com/api/webhook/payment"
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-emerald-500"
                 />
                 <p className="text-[10px] text-slate-500">

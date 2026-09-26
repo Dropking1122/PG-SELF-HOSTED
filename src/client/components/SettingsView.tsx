@@ -1064,7 +1064,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                       </span>
                       <span className="text-[10px] text-emerald-400 font-mono font-medium flex items-center gap-1 truncate">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-                        <span className="truncate">{formData.branding.app_tagline || "pg.revdstore.app"}</span>
+                        <span className="truncate">{formData.branding.app_tagline || (typeof window !== "undefined" ? window.location.hostname : "Payment Gateway")}</span>
                       </span>
                     </div>
                   </div>
@@ -1180,7 +1180,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  Password untuk masuk ke antarmuka web dashboard <code className="text-slate-400">pg.revdstore.app</code>.
+                  Password untuk autentikasi masuk ke dashboard admin.
                 </p>
               </div>
 

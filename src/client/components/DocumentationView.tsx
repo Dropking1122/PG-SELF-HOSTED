@@ -27,7 +27,7 @@ export const DocumentationView: React.FC = () => {
 
   const baseUrl = typeof window !== "undefined" && window.location.origin
     ? window.location.origin
-    : "https://pg.revdstore.app";
+    : "";
   const defaultApiKey = "pg_live_revd_master";
 
   const handleCopy = (text: string, id: string) => {

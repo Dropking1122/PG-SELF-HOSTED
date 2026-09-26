@@ -146,7 +146,7 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
               </span>
               <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-medium flex items-center gap-1 truncate">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                <span className="truncate">{branding?.appTagline || "pg.revdstore.app"}</span>
+                <span className="truncate">{branding?.appTagline || (typeof window !== "undefined" ? window.location.hostname : "Payment Gateway")}</span>
               </span>
             </div>
           </div>
