@@ -97,15 +97,15 @@ html:not(.dark) .text-slate-500 {
 }
 
 /* Fix Hardcoded text-white on Headings and Card Labels */
-html:not(.dark) h1.text-white,
-html:not(.dark) h2.text-white,
-html:not(.dark) h3.text-white,
-html:not(.dark) h4.text-white,
-html:not(.dark) h5.text-white,
-html:not(.dark) h6.text-white,
-html:not(.dark) label.text-white,
-html:not(.dark) p.text-white,
-html:not(.dark) .font-mono.text-white {
+html:not(.dark) h1.text-white:not(.login-hero *):not([class*="bg-"]):not([class*="from-"]),
+html:not(.dark) h2.text-white:not(.login-hero *):not([class*="bg-"]):not([class*="from-"]),
+html:not(.dark) h3.text-white:not(.login-hero *):not([class*="bg-"]):not([class*="from-"]),
+html:not(.dark) h4.text-white:not(.login-hero *):not([class*="bg-"]):not([class*="from-"]),
+html:not(.dark) h5.text-white:not(.login-hero *):not([class*="bg-"]):not([class*="from-"]),
+html:not(.dark) h6.text-white:not(.login-hero *):not([class*="bg-"]):not([class*="from-"]),
+html:not(.dark) label.text-white:not(.login-hero *):not([class*="bg-"]):not([class*="from-"]),
+html:not(.dark) p.text-white:not(.login-hero *):not([class*="bg-"]):not([class*="from-"]),
+html:not(.dark) .font-mono.text-white:not(.login-hero *):not([class*="bg-"]):not([class*="from-"]) {
   color: #0f172a !important;
 }
 
