@@ -9,7 +9,6 @@ import {
   Loader2,
   Sun,
   Moon,
-  Sparkles,
   AlertCircle,
   Clock,
   MessageCircle,
@@ -187,7 +186,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, branding }
               <div>
                 <p className="font-bold text-base tracking-tight leading-none text-white">{siteTitle}</p>
                 <p className="text-[11px] text-sky-100/80 dark:text-sky-400 font-medium tracking-wide mt-1">
-                  Single Sign-On (SSO)
+                  Panel Admin
                 </p>
               </div>
             </div>
@@ -210,23 +209,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, branding }
           </div>
 
           {/* Hero Welcome Text */}
-          <div className="relative z-10 my-6 sm:my-8 md:my-auto space-y-2.5 md:space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 dark:bg-sky-500/10 text-white dark:text-sky-300 border border-white/15 dark:border-sky-500/20 backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-sky-200 dark:text-sky-400" />
-              <span>Portal Kendali Otomatis</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl md:text-[32px] font-black tracking-tight text-white leading-tight">
-              WELCOME BACK !
+          <div className="relative z-10 my-6 sm:my-8 md:my-auto space-y-2 md:space-y-2.5">
+            <h1 className="text-2xl sm:text-3xl md:text-[30px] font-bold tracking-tight text-white leading-tight">
+              Selamat Datang
             </h1>
             <p className="text-xs sm:text-sm text-sky-100/90 dark:text-slate-300 leading-relaxed max-w-xs font-normal">
-              Enter your ID and Password to access the payment gateway administration portal.
+              Masuk untuk mengelola sistem dan layanan transaksi.
             </p>
           </div>
 
           {/* Bottom Badge (Desktop) */}
           <div className="hidden md:flex relative z-10 items-center gap-2 text-xs text-sky-100/80 dark:text-slate-400 pt-2">
-            <ShieldCheck className="w-4 h-4 text-sky-200 dark:text-sky-400" />
-            <span>Secure Admin Session • 256-bit TLS</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>Sistem Online</span>
           </div>
         </div>
 
@@ -238,11 +233,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, branding }
           <div className="w-full max-w-[340px] my-auto space-y-6 text-center">
             {/* Title & Subtitle */}
             <div className="space-y-1">
-              <h2 className="text-2xl font-black tracking-tight text-[#003a66] dark:text-white">
-                SIGN IN
+              <h2 className="text-2xl font-bold tracking-tight text-[#003a66] dark:text-white">
+                Masuk
               </h2>
-              <p className="text-[11px] font-bold tracking-widest text-[#003a66]/70 dark:text-slate-400 uppercase">
-                TO ACCESS THE PORTAL
+              <p className="text-xs text-muted-foreground">
+                Gunakan akun admin untuk melanjutkan
               </p>
             </div>
 
@@ -270,7 +265,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, branding }
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Enter User Name Here"
+                  placeholder="Username"
                   autoComplete="username"
                   autoCapitalize="none"
                   autoCorrect="off"
@@ -291,7 +286,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, branding }
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter Password"
+                  placeholder="Password"
                   autoComplete="current-password"
                   autoCapitalize="none"
                   autoCorrect="off"
@@ -328,7 +323,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, branding }
                   <span>Terkunci ({lockoutSeconds} detik)</span>
                 ) : (
                   <>
-                    <span>Login</span>
+                    <span>Masuk</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
                   </>
                 )}
@@ -340,7 +335,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, branding }
           <div className="pt-6 text-center space-y-1">
             <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Sesi terenkripsi & terlindungi aman</span>
+              <span>Akses khusus admin</span>
             </div>
             <p className="text-[11px] text-slate-400 dark:text-slate-500">{copyrightText}</p>
           </div>
