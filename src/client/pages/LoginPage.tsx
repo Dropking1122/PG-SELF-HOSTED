@@ -5,7 +5,6 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
-  ShieldCheck,
   Loader2,
   Sun,
   Moon,
@@ -332,11 +331,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, branding }
           </div>
 
           {/* Footer Info */}
-          <div className="pt-6 text-center space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Akses khusus admin</span>
-            </div>
+          <div className="pt-6 text-center">
             <p className="text-[11px] text-slate-400 dark:text-slate-500">{copyrightText}</p>
           </div>
         </div>
