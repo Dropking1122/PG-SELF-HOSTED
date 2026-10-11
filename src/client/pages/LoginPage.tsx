@@ -128,7 +128,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, branding }
     `Copyright © ${new Date().getFullYear()} ${siteTitle}. All rights reserved.`;
 
   return (
-    <div className="min-h-screen w-full bg-[#e8ecf4] dark:bg-slate-950 flex flex-col items-center justify-center p-3 sm:p-6 md:p-10 select-none transition-colors duration-300 relative overflow-x-hidden">
+    <div className="min-h-screen w-full bg-gradient-to-br from-sky-100/60 via-[#f0f4f9] to-slate-200/70 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex flex-col items-center justify-between md:justify-center p-0 md:p-8 lg:p-10 select-none transition-colors duration-300 relative overflow-x-hidden">
+      {/* ── AMBIENT BACKGROUND GLOW (LIGHT MODE RICHNESS) ── */}
+      <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-sky-200/50 dark:bg-sky-500/10 blur-3xl pointer-events-none" />
+      <div className="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-blue-200/40 dark:bg-indigo-500/10 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-indigo-100/50 dark:bg-slate-800/20 blur-3xl pointer-events-none" />
+
       {/* ── DESKTOP FLOATING THEME TOGGLE ── */}
       <div className="hidden md:block fixed top-6 right-6 z-50">
         <button
@@ -152,10 +157,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, branding }
         </button>
       </div>
 
-      {/* ── UNIFIED RESPONSIVE CARD (ALA REVDWABOT) ── */}
-      <div className="w-full max-w-[420px] md:max-w-4xl min-h-auto md:min-h-[540px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-[32px] shadow-2xl shadow-slate-900/10 dark:shadow-black/70 border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col md:flex-row relative transition-all duration-300">
-        {/* ── LEFT / TOP PANEL: BRAND & HERO ── */}
-        <div className="w-full md:w-[44%] bg-gradient-to-br from-sky-500 via-[#169de5] to-blue-700 dark:from-slate-900 dark:via-[#0c1a2e] dark:to-slate-950 text-white p-6 sm:p-8 md:p-10 lg:p-12 flex flex-col justify-between relative overflow-hidden shrink-0 border-b md:border-b-0 md:border-r border-white/10 dark:border-slate-800 transition-colors duration-300">
+      {/* ── UNIFIED RESPONSIVE CARD (MOBILE APP FRAME ON <MD, SPLIT CARD ON >=MD) ── */}
+      <div className="w-full max-w-none md:max-w-4xl min-h-screen md:min-h-[540px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-none md:rounded-[32px] shadow-none md:shadow-2xl md:shadow-slate-900/10 dark:md:shadow-black/70 border-none md:border md:border-slate-200/80 dark:md:border-slate-800 overflow-hidden flex flex-col md:flex-row relative z-10 transition-all duration-300">
+        {/* ── LEFT / TOP PANEL: BRAND & HERO (MOBILE APP HEADER) ── */}
+        <div className="w-full md:w-[44%] bg-gradient-to-br from-sky-500 via-[#169de5] to-blue-700 dark:from-slate-900 dark:via-[#0c1a2e] dark:to-slate-950 text-white px-6 pt-10 pb-12 sm:pt-12 sm:pb-14 md:p-10 lg:p-12 flex flex-col justify-between relative overflow-hidden shrink-0 border-b md:border-b-0 md:border-r border-white/10 dark:border-slate-800 transition-colors duration-300">
           {/* Ambient Glow Orbs */}
           <div className="absolute -top-16 -left-16 w-60 h-60 rounded-full bg-white/10 dark:bg-sky-500/10 blur-3xl pointer-events-none" />
           <div className="absolute -bottom-16 -right-16 w-60 h-60 rounded-full bg-white/10 dark:bg-indigo-500/10 blur-3xl pointer-events-none" />
@@ -215,6 +220,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, branding }
             <p className="text-xs sm:text-sm text-sky-100/90 dark:text-slate-300 leading-relaxed max-w-xs font-normal">
               Masuk untuk mengelola sistem dan layanan transaksi.
             </p>
+            {/* System Online badge on mobile */}
+            <div className="flex md:hidden items-center gap-2 text-xs text-sky-100/90 dark:text-slate-400 pt-1">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Sistem Online</span>
+            </div>
           </div>
 
           {/* Bottom Badge (Desktop) */}
@@ -224,10 +234,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, branding }
           </div>
         </div>
 
-        {/* ── RIGHT / BOTTOM PANEL: FORM ── */}
-        <div className="w-full md:w-[56%] bg-white dark:bg-slate-900 p-6 sm:p-8 md:p-10 lg:p-12 flex flex-col justify-between items-center relative transition-colors duration-300 flex-1">
+        {/* ── RIGHT / BOTTOM PANEL: FORM (MOBILE APP BOTTOM SHEET) ── */}
+        <div className="w-full md:w-[56%] bg-white dark:bg-slate-900 -mt-6 md:mt-0 rounded-t-[32px] md:rounded-none shadow-[0_-12px_40px_rgba(0,0,0,0.08)] dark:shadow-none border-t border-slate-100 dark:border-slate-800 md:border-t-0 px-6 pt-7 pb-8 sm:p-8 md:p-10 lg:p-12 flex flex-col justify-between items-center relative transition-colors duration-300 flex-1 z-20">
           {/* Mobile Drag Indicator Bar */}
-          <div className="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-4 md:hidden" />
+          <div className="w-12 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 mx-auto mb-5 md:hidden" />
 
           <div className="w-full max-w-[340px] my-auto space-y-6 text-center">
             {/* Title & Subtitle */}
