@@ -195,7 +195,6 @@ export class ShopeePayProvider {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (apiKey) headers["x-api-key"] = apiKey;
 
-      console.log('[SHOPEE-PROBE] calling ' + baseUrl + '/check-payment');
       const res = await httpJson(`${baseUrl}/check-payment`, {
         method: "POST",
         headers,
@@ -217,10 +216,8 @@ export class ShopeePayProvider {
           time: data.transaction?.time,
         };
       }
-      console.log("[SHOPEE-PROBE] response ok=" + res.ok + " status=" + res.status + " paid=" + (data?.paid));
       return { paid: false };
     } catch (e: any) {
-      console.log("[SHOPEE-PROBE] FETCH ERROR: " + (e?.message || e));
       return { paid: false };
     }
   }
