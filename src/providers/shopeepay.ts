@@ -3,6 +3,33 @@ import { db, pgProviderConfigsTable, eq } from "../db/index.js";
 
 dotenv.config();
 
+
+import http from "http";
+
+// ponytail: node http instead of fetch - the hub undici fetch intermittently never settles against the
+// local daemon (observed hanging POSTs with no abort). Raw http with explicit timeout is boring and reliable.
+function httpJson(url: string, options: { method?: string; headers?: Record<string, string>; body?: string; timeoutMs?: number }): Promise<{ status: number; ok: boolean; json: any }> {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const req = http.request(
+      { hostname: u.hostname, port: u.port || 80, path: u.pathname + u.search, method: options.method || "GET", headers: options.headers || {} },
+      (res) => {
+        let data = "";
+        res.on("data", (c) => (data += c));
+        res.on("end", () => {
+          let json: any = null;
+          try { json = JSON.parse(data); } catch {}
+          resolve({ status: res.statusCode || 0, ok: (res.statusCode || 0) >= 200 && (res.statusCode || 0) < 300, json });
+        });
+      }
+    );
+    req.setTimeout(options.timeoutMs || 10000, () => req.destroy(new Error("timeout")));
+    req.on("error", reject);
+    if (options.body) req.write(options.body);
+    req.end();
+  });
+}
+
 const DEFAULT_SHOPEEPAY_URL = process.env.SHOPEEPAY_GATEWAY_URL || "http://127.0.0.1:4000";
 
 async function getConfig(key: string, envFallback?: string): Promise<string> {
@@ -115,11 +142,11 @@ export class ShopeePayProvider {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (apiKey) headers["x-api-key"] = apiKey;
 
-      const res = await fetch(`${baseUrl}/create-qris`, {
+      const res = await httpJson(`${baseUrl}/create-qris`, {
         method: "POST",
         headers,
         body: JSON.stringify({ amount }),
-        signal: AbortSignal.timeout(5000),
+        timeoutMs: 5000,
       });
 
       if (res.ok) {
@@ -168,14 +195,15 @@ export class ShopeePayProvider {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (apiKey) headers["x-api-key"] = apiKey;
 
-      const res = await fetch(`${baseUrl}/check-payment`, {
+      console.log('[SHOPEE-PROBE] calling ' + baseUrl + '/check-payment');
+      const res = await httpJson(`${baseUrl}/check-payment`, {
         method: "POST",
         headers,
         body: JSON.stringify({
           amount,
           startTime: startTime || Math.floor(Date.now() / 1000) - 1800,
         }),
-        signal: AbortSignal.timeout(10000),
+        timeoutMs: 10000,
       });
 
       if (!res.ok) return { paid: false };
@@ -189,8 +217,10 @@ export class ShopeePayProvider {
           time: data.transaction?.time,
         };
       }
+      console.log("[SHOPEE-PROBE] response ok=" + res.ok + " status=" + res.status + " paid=" + (data?.paid));
       return { paid: false };
-    } catch {
+    } catch (e: any) {
+      console.log("[SHOPEE-PROBE] FETCH ERROR: " + (e?.message || e));
       return { paid: false };
     }
   }
@@ -203,9 +233,9 @@ export class ShopeePayProvider {
       const headers: Record<string, string> = {};
       if (apiKey) headers["x-api-key"] = apiKey;
 
-      const res = await fetch(`${baseUrl}/token-status`, {
+      const res = await httpJson(`${baseUrl}/token-status`, {
         headers,
-        signal: AbortSignal.timeout(4000),
+        timeoutMs: 4000,
       });
 
       if (!res.ok) return { valid: false, message: `HTTP status ${res.status}` };
@@ -228,11 +258,11 @@ export class ShopeePayProvider {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (apiKey) headers["x-api-key"] = apiKey;
 
-      const res = await fetch(`${baseUrl}/update-token`, {
+      const res = await httpJson(`${baseUrl}/update-token`, {
         method: "POST",
         headers,
         body: JSON.stringify({ token }),
-        signal: AbortSignal.timeout(10000),
+        timeoutMs: 10000,
       });
 
       const data = (await res.json()) as any;
@@ -248,7 +278,7 @@ export class ShopeePayProvider {
   static async testConnection(): Promise<{ ok: boolean; message: string; details?: any }> {
     const baseUrl = await this.getBaseUrl();
     try {
-      const res = await fetch(`${baseUrl}/api/health`, { signal: AbortSignal.timeout(3000) });
+      const res = await httpJson(`${baseUrl}/api/health`, { timeoutMs: 3000 });
       if (!res.ok) return { ok: false, message: `Status HTTP ${res.status}` };
 
       const token = await this.getTokenStatus();
