@@ -150,7 +150,7 @@ export class ShopeePayProvider {
       });
 
       if (res.ok) {
-        const data = (await res.json()) as any;
+        const data = res.json as any;
         if (data?.success && data?.data) {
           // Generate raw dynamic QRIS jika microservice mengembalikan URL redirect
           let dynamicQris = "";
@@ -207,7 +207,7 @@ export class ShopeePayProvider {
 
       if (!res.ok) return { paid: false };
 
-      const data = (await res.json()) as any;
+      const data = res.json as any;
       if (data?.success && data?.paid) {
         return {
           paid: true,
@@ -237,7 +237,7 @@ export class ShopeePayProvider {
 
       if (!res.ok) return { valid: false, message: `HTTP status ${res.status}` };
 
-      const data = (await res.json()) as any;
+      const data = res.json as any;
       return {
         valid: data?.data?.token_status === "valid",
         message: data?.data?.message || (data?.data?.token_status === "valid" ? "Token valid & aktif" : "Token expired/invalid"),
@@ -262,7 +262,7 @@ export class ShopeePayProvider {
         timeoutMs: 10000,
       });
 
-      const data = (await res.json()) as any;
+      const data = res.json as any;
       return {
         success: res.ok && data?.success,
         message: data?.data?.message || data?.error || (res.ok ? "Token berhasil diupdate" : "Gagal update token"),
