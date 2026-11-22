@@ -31,6 +31,7 @@ const qrisStore = new Map();          // id -> { data, expiresAt }
 const usedTransactionIds = new Map(); // transactionId -> createTime (anti duplikat, dipakai di /check-payment)
 let tokenValid = true;
 let tokenNotifSent = false;
+let lastTokenError = '';
 
 const logs = [];
 const MAX_LOGS = 100;
@@ -259,7 +260,8 @@ async function checkToken() {
   try {
     const result = await callShopeeAPI(startTime, endTime, 1, '');
     if (!result || result.code !== 0) {
-      const errMsg = result ? result.msg : 'Response kosong dari Shopee';
+      const errMsg = result ? (`code ${result.code}: ${result.msg || 'tanpa pesan'}`) : 'Response kosong dari Shopee';
+      lastTokenError = errMsg;
       logEvent('ERROR', 'Token check failed: ' + errMsg);
       tokenValid = false;
       if (!tokenNotifSent) {
@@ -274,7 +276,9 @@ async function checkToken() {
     logEvent('INFO', 'Token check OK');
     tokenValid = true;
     tokenNotifSent = false;
+    lastTokenError = '';
   } catch (err) {
+    lastTokenError = err.message;
     logEvent('ERROR', 'Token check failed: ' + err.message);
     tokenValid = false;
     if (!tokenNotifSent) {
@@ -341,15 +345,53 @@ app.post('/update-token', apiKeyMiddleware, async (req, res) => {
   });
 });
 
-app.get('/token-status', apiKeyMiddleware, (req, res) => {
+app.get('/token-status', apiKeyMiddleware, async (req, res) => {
+  const customToken = req.headers['x-shopee-token'];
+  if (customToken) {
+    const now = Math.floor(Date.now() / 1000);
+    try {
+      const result = await callShopeeAPI(now - 3600, now, 1, '', customToken);
+      const isValid = result && result.code === 0;
+      return res.json({
+        success: isValid,
+        data: {
+          token_status: isValid ? 'valid' : 'invalid',
+          message: isValid ? 'Token is working' : (result?.msg || 'Token invalid/expired'),
+        },
+      });
+    } catch (err) {
+      return res.json({ success: false, data: { token_status: 'invalid', message: err.message } });
+    }
+  }
   const status = tokenValid ? 'valid' : 'invalid';
   res.json({
     success: tokenValid,
     data: {
       token_status: status,
-      message: tokenValid ? 'Token is working' : 'Token expired/invalid. Please update via POST /update-token',
+      message: tokenValid
+        ? 'Token is working'
+        : `Token expired/invalid (Shopee: ${lastTokenError || 'unknown'}). Update via POST /update-token atau modal Update Token di dashboard gateway.`,
     },
   });
+});
+
+app.post('/test-token', apiKeyMiddleware, async (req, res) => {
+  const token = req.body?.token || req.headers['x-shopee-token'] || shopeeToken;
+  if (!token) return res.status(400).json({ success: false, error: 'Token is required' });
+  const now = Math.floor(Date.now() / 1000);
+  try {
+    const result = await callShopeeAPI(now - 3600, now, 1, '', token);
+    const isValid = result && result.code === 0;
+    return res.json({
+      success: true,
+      valid: isValid,
+      message: isValid
+        ? 'Token valid & sesi ShopeePay aktif'
+        : (result ? `Shopee code ${result.code}: ${result.msg || 'tanpa pesan'}` : 'Token invalid / expired'),
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, valid: false, error: err.message });
+  }
 });
 
 // Generate QRIS dinamis dengan nominal tertentu dari QRIS statis
@@ -553,10 +595,11 @@ app.post('/check-payment', apiKeyMiddleware, async (req, res) => {
       return res.status(500).json({ success: false, error: 'Empty response from ShopeePay API' });
     }
     if (result.code !== 0) {
-      logEvent('ERROR', `API ShopeePay mengembalikan kode ${result.code}: ${result.msg}`);
+      const detail = `Shopee code ${result.code}: ${result.msg || 'tanpa pesan'}`;
+      logEvent('ERROR', 'API ShopeePay mengembalikan ' + detail);
       return res.status(400).json({
         success: false,
-        error: result.msg || 'API error code ' + result.code,
+        error: detail,
       });
     }
 
