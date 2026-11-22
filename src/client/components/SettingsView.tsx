@@ -451,10 +451,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
               </div>
 
               <div className="space-y-3">
+                <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-300">Sesi Token ShopeePay Merchant</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400">CEK DI HALAMAN GATEWAY</span>
+                  </div>
+                  <p className="text-[10px] text-slate-500">
+                    Status & update token sesi ada di halaman <b className="text-slate-300">Gateway</b> (tombol Update Token). Ambil token dari partner.shopee.co.id (field data.metadata.token).
+                  </p>
+                </div>
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
-                    <span>Sesi Token ShopeePay Merchant</span>
-                    <span className="text-[10px] text-slate-500">partner.shopee.co.id</span>
+                    <span>API Key Internal Daemon</span>
+                    <span className="text-[10px] text-slate-500">autentikasi hub ke daemon :4100</span>
                   </label>
                   <div className="relative">
                     <input
@@ -466,7 +475,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                           shopeepay: { ...formData.shopeepay, api_key: e.target.value },
                         })
                       }
-                      placeholder="B:EWzn..."
+                      placeholder="pg_live_..."
                       className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white focus:outline-hidden focus:border-emerald-500 pr-9"
                     />
                     <button
@@ -478,7 +487,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                     </button>
                   </div>
                   <p className="text-[10px] text-slate-500">
-                    Diambil dari request payload <code className="text-slate-400">get-transaction-list</code> (field <code className="text-slate-400">data.metadata.token</code>) di Shopee Partner Portal.
+                    Bukan token Shopee. Kunci internal antar service - biarkan seperti semula. Update Sesi Token ShopeePay lewat tombol <b>Update Token</b> di halaman Gateway.
                   </p>
                 </div>
 
